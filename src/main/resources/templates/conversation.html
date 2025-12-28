@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Диалог</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+        background-color: #f5f5f5;
+        padding-top: 20px;
+    }
+    .conversation-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .conversation-header {
+        background: linear-gradient(135deg, #34a853 0%, #0d652d 100%);
+        color: white;
+        padding: 25px;
+    }
+    .message-bubble {
+        max-width: 70%;
+        padding: 15px;
+        border-radius: 18px;
+        margin-bottom: 15px;
+        position: relative;
+    }
+    .message-sent {
+        background-color: #dcf8c6;
+        margin-left: auto;
+        border-bottom-right-radius: 5px;
+    }
+    .message-received {
+        background-color: #f1f0f0;
+        margin-right: auto;
+        border-bottom-left-radius: 5px;
+    }
+    .message-time {
+        font-size: 0.8em;
+        color: #999;
+        margin-top: 5px;
+    }
+    .conversation-body {
+        padding: 25px;
+        height: 500px;
+        overflow-y: auto;
+    }
+    .message-form-container {
+        padding: 20px;
+        border-top: 1px solid #eee;
+        background-color: #f8f9fa;
+    }
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #e3f2fd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <nav class="nav-back mb-4">
+    <a th:href="@{/messages/inbox}" class="btn btn-outline-secondary">
+      ← Назад к сообщениям
+    </a>
+  </nav>
+
+  <div class="conversation-container">
+    <div class="conversation-header">
+      <div class="d-flex align-items-center">
+        <div class="user-avatar me-3">
+          👤
+        </div>
+        <div>
+          <h4 class="mb-1" th:text="${otherUser.fullName}"></h4>
+          <p class="mb-0" th:text="${otherUser.phone}"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conversation-body" id="messagesContainer">
+      <div th:each="msg : ${conversation}">
+        <div th:class="'message-bubble ' + (msg.sender.id == currentUser.id ? 'message-sent' : 'message-received')">
+          <div th:text="${msg.content}"></div>
+          <div class="message-time">
+            <span th:text="${#temporals.format(msg.timestamp, 'HH:mm')}"></span>
+            <span th:if="${msg.sender.id == currentUser.id && msg.read}" class="ms-2">✓✓</span>
+            <span th:if="${msg.sender.id == currentUser.id && !msg.read}" class="ms-2">✓</span>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${conversation.isEmpty()}" class="text-center py-5">
+        <div class="display-1 text-muted mb-3">💬</div>
+        <h4 class="text-muted">Диалог пуст</h4>
+        <p class="text-muted">Начните общение, отправив первое сообщение</p>
+      </div>
+    </div>
+
+    <div class="message-form-container">
+      <form th:action="@{/messages/send}" method="post" class="row g-2">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <input type="hidden" name="receiverPhone" th:value="${otherUser.phone}">
+
+        <div class="col-md-10">
+                    <textarea class="form-control" name="content"
+                              rows="2" placeholder="Введите сообщение..." required></textarea>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary h-100 w-100">
+            📤 Отправить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const container = document.getElementById('messagesContainer');
+      if (container) {
+          container.scrollTop = container.scrollHeight;
+      }
+  });
+</script>
+</body>
+</html>

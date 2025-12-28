@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Отправить сообщение</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+        background-color: #f5f5f5;
+        padding-top: 20px;
+    }
+    .send-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        padding: 30px;
+    }
+    .message-form {
+        margin-top: 30px;
+    }
+    .user-info-badge {
+        background-color: #e3f2fd;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <nav class="nav-back mb-4">
+    <a th:href="@{/messages/inbox}" class="btn btn-outline-secondary">
+      ← Назад к сообщениям
+    </a>
+  </nav>
+
+  <div class="send-container">
+    <h2 class="text-center mb-4">✉️ Отправить сообщение</h2>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      [[${error}]]
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="user-info-badge">
+      <strong>Отправитель:</strong>
+      <span th:text="${currentUser}"></span>
+      (<span th:text="${senderPhone}"></span>)
+    </div>
+
+    <form th:action="@{/messages/send}" method="post" class="message-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+      <div class="mb-4">
+        <label for="receiverPhone" class="form-label">Номер телефона получателя *</label>
+        <input type="text" class="form-control" id="receiverPhone" name="receiverPhone"
+               th:value="${receiverPhone}" placeholder="+7 (XXX) XXX-XX-XX" required>
+        <div class="form-text">
+          Введите номер телефона пользователя, которому хотите отправить сообщение.
+          Сообщение будет доставлено пользователю с этим номером в профиле.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="content" class="form-label">Текст сообщения *</label>
+        <textarea class="form-control" id="content" name="content"
+                  rows="6" placeholder="Введите текст сообщения..." required></textarea>
+        <div class="form-text">
+          Максимальная длина сообщения - 2000 символов.
+        </div>
+      </div>
+
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a th:href="@{/messages/inbox}" class="btn btn-secondary me-md-2">Отмена</a>
+        <button type="submit" class="btn btn-primary">
+          📤 Отправить сообщение
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-5">
+      <h5>Как работает система сообщений:</h5>
+      <ul class="text-muted">
+        <li>Сообщения отправляются по номеру телефона получателя</li>
+        <li>Получатель должен быть зарегистрирован в системе с указанным номером телефона</li>
+        <li>Вы можете просматривать историю диалога с любым пользователем</li>
+        <li>Сообщения сохраняются в системе и доступны для просмотра в любое время</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const phone = urlParams.get('phone');
+      if (phone) {
+          document.getElementById('receiverPhone').value = phone;
+      }
+  });
+</script>
+</body>
+</html>
